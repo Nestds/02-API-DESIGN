@@ -1,0 +1,67 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการหน้าแรก หน้าละ 3 รายการ (คาดหวัง 200)
+GET {{host}}/books?page=1&limit=3
+
+### 2. กรองตามหมวดหมู่ (คาดหวัง 200)
+GET {{host}}/books?category=programming
+
+### 3. ค้นหาจากคำสำคัญ (คาดหวัง 200)
+GET {{host}}/books/search?q=ฐานข้อมูล
+
+### 4. อ่านหนังสือเล่มที่ 3 (คาดหวัง 200)
+GET {{host}}/books/3
+
+### 5. สร้างรายการใหม่ (คาดหวัง 201)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "วิศวกรรมซอฟต์แวร์",
+  "author": "สิรินทร์ ใจงาม",
+  "category": "programming",
+  "price": 440,
+  "year": 2567
+}
+
+### 6. แก้ราคาหนังสือเล่มที่ 3 (คาดหวัง 200)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "price": 350 }
+
+### 7. ลบหนังสือเล่มที่ 10 (คาดหวัง 204 และไม่มี Body)
+DELETE {{host}}/books/10
+
+### 8. กรณีไม่พบรายการ (คาดหวัง 404)
+GET {{host}}/books/99
+
+### 9. กรณีส่งค่า page ผิดเงื่อนไข (คาดหวัง 400)
+GET {{host}}/books?page=0
+
+### ทดลองที่ 1: ข้อมูลผิดชนิดและขอบเขต
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "ผู้ทดสอบ",
+  "category": "unknown_cat",
+  "price": "แพงมาก",
+  "year": -99
+}
+
+### ทดลองที่ 2: แอบส่งฟิลด์เกิน 
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "isVerified": true,
+  "title": "ทดสอบส่งฟิลด์เกิน",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 250,
+  "year": 2025,
+  "isAdmin": true,
+}
