@@ -11,24 +11,38 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { BookingsService } from './bookings.service.js';
-import { CreateBookingDto } from './dto/create-booking.dto.js';
-import { QueryBookingDto } from './dto/query-booking.dto.js';
-import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import {
+  CreateBookingSchema,
+  QueryBookingSchema,
+  SearchBookingSchema,
+  UpdateBookingSchema,
+} from './schemas/booking.schema.js';
+import type {
+  CreateBookingDto,
+  QueryBookingDto,
+  SearchBookingDto,
+  UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Controller('v1/bookings')
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
   @Get()
-  findAll(@Query() query: QueryBookingDto) {
+  findAll(
+    @Query(new ZodValidationPipe(QueryBookingSchema)) query: QueryBookingDto,
+  ) {
     return this.bookingsService.findAll(query);
   }
 
-  // ต้องอยู่ก่อน @Get(':id') เสมอ
   @Get('search')
-  search(@Query('q') q?: string) {
-    return this.bookingsService.search(q);
+  search(
+    @Query(new ZodValidationPipe(SearchBookingSchema))
+    query: SearchBookingDto,
+  ) {
+    return this.bookingsService.search(query.q);
   }
 
   @Get(':id')
@@ -38,14 +52,16 @@ export class BookingsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: CreateBookingDto) {
+  create(
+    @Body(new ZodValidationPipe(CreateBookingSchema)) dto: CreateBookingDto,
+  ) {
     return this.bookingsService.create(dto);
   }
 
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateBookingDto,
+    @Body(new ZodValidationPipe(UpdateBookingSchema)) dto: UpdateBookingDto,
   ) {
     return this.bookingsService.update(id, dto);
   }

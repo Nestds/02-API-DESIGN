@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateBookingDto } from './create-booking.dto.js';
-
-export class UpdateBookingDto extends PartialType(CreateBookingDto) {}
+export {
+  UpdateBookingSchema,
+  type UpdateBookingDto,
+} from '../schemas/booking.schema.js';

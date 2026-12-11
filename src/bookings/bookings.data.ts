@@ -1,4 +1,4 @@
-import { BookingRoom } from './dto/create-booking.dto.js';
+import type { BookingRoom } from './schemas/booking.schema.js';
 
 export interface Booking {
   id: number;

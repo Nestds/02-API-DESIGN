@@ -1,8 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { createZodValidationException } from '../common/pipes/zod-validation.pipe.js';
 import { Booking, INITIAL_BOOKINGS } from './bookings.data.js';
-import { CreateBookingDto } from './dto/create-booking.dto.js';
-import { QueryBookingDto } from './dto/query-booking.dto.js';
-import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import { CreateBookingSchema } from './schemas/booking.schema.js';
+import type {
+  CreateBookingDto,
+  QueryBookingDto,
+  UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Injectable()
 export class BookingsService {
@@ -10,19 +14,28 @@ export class BookingsService {
   private nextId =
     this.bookings.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
-  findAll(query: QueryBookingDto): Booking[] {
-    return this.bookings.filter((item) => {
+  findAll(query: QueryBookingDto) {
+    const filtered = this.bookings.filter((item) => {
       const matchRoom = query.room ? item.room === query.room : true;
       const matchDate = query.date ? item.date === query.date : true;
       return matchRoom && matchDate;
     });
+
+    const start = (query.page - 1) * query.limit;
+
+    return {
+      data: filtered.slice(start, start + query.limit),
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total: filtered.length,
+        totalPages: Math.ceil(filtered.length / query.limit),
+      },
+    };
   }
 
-  search(q?: string): Booking[] {
-    const keyword = (q ?? '').trim().toLowerCase();
-    if (!keyword) {
-      return this.bookings;
-    }
+  search(q: string): Booking[] {
+    const keyword = q.toLowerCase();
     return this.bookings.filter((item) =>
       item.bookedBy.toLowerCase().includes(keyword),
     );
@@ -50,9 +63,18 @@ export class BookingsService {
     if (index === -1) {
       throw new NotFoundException(`Booking with id "${id}" not found`);
     }
+    const { id: _id, ...currentBooking } = this.bookings[index];
+    const parsed = CreateBookingSchema.safeParse({
+      ...currentBooking,
+      ...dto,
+    });
+    if (!parsed.success) {
+      throw createZodValidationException(parsed.error);
+    }
+
     const updated: Booking = {
       ...this.bookings[index],
-      ...dto,
+      ...parsed.data,
     };
     this.bookings[index] = updated;
     return updated;

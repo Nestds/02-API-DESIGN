@@ -65,3 +65,121 @@ Content-Type: application/json
   "year": 2025,
   "isAdmin": true,
 }
+
+### Bookings: อ่านรายการและแบ่งหน้า (คาดหวัง 200)
+GET {{host}}/bookings?page=1&limit=2
+
+### Bookings: กรองตามห้องและวันที่ (คาดหวัง 200)
+GET {{host}}/bookings?room=R301&date=2026-12-05
+
+### Bookings: ค้นหาชื่อผู้จอง (คาดหวัง 200)
+GET {{host}}/bookings/search?q=Alice
+
+### Bookings: อ่านรายการตาม ID (คาดหวัง 200)
+GET {{host}}/bookings/1
+
+### Bookings: สร้างการจอง (คาดหวัง 201)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-08",
+  "startHour": 16,
+  "hours": 4
+}
+
+### Bookings: แก้ไขการจอง (คาดหวัง 200)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{ "bookedBy": "ผู้จองที่แก้ไขแล้ว" }
+
+### Bookings: ลบการจอง (คาดหวัง 204 และไม่มี Body)
+DELETE {{host}}/bookings/4
+
+### Bookings validation 1: ห้องไม่อยู่ในรายการ (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R999",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-08",
+  "startHour": 10,
+  "hours": 2
+}
+
+### Bookings validation 2: ชื่อผู้จองว่าง (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "   ",
+  "date": "2026-12-08",
+  "startHour": 10,
+  "hours": 2
+}
+
+### Bookings validation 3: วันที่ไม่มีจริง (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-02-30",
+  "startHour": 10,
+  "hours": 2
+}
+
+### Bookings validation 4: เวลาเริ่มต้นเกินช่วงที่กำหนด (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-08",
+  "startHour": 19,
+  "hours": 1
+}
+
+### Bookings validation 5: ชั่วโมงรวมเกิน 20:00 (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-08",
+  "startHour": 18,
+  "hours": 3
+}
+
+### Bookings validation 6: ปฏิเสธ id จาก request body (คาดหวัง 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 1,
+  "room": "R301",
+  "bookedBy": "ผู้จองทดสอบ",
+  "date": "2026-12-08",
+  "startHour": 10,
+  "hours": 2
+}
+
+### Bookings validation 7: ปฏิเสธ PATCH ว่าง (คาดหวัง 400)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### Bookings validation 8: query page ต้องเป็นจำนวนเต็มบวก (คาดหวัง 400)
+GET {{host}}/bookings?page=0
+
+### Bookings validation 9: คำค้นหาห้ามว่าง (คาดหวัง 400)
+GET {{host}}/bookings/search?q=%20%20
